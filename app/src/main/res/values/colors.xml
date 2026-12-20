@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="red">#99FB0000</color>
+
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal">#FF03DAC5</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="transparent44">#44FFFFFF</color>
+
+    <color name="gray">#C8C8C8</color>
+    <color name="gray_500">#A9A9A9</color>
+    <color name="gray_200">#C8C8C8</color>
+    <color name="gray_800">#C83E3E3E</color>
+    <color name="orange">#FF4000</color>
+    <color name="orange_200">#4CFF9800</color>
+    <color name="orange_400">#8CFF9800</color>
+    <color name="blue">#3F51B5</color>
+    <color name="blue_200">#A23F51B5</color>
+    <color name="blue_400">#AD232D64</color>
+    <color name="green">#00FF0D</color>
+    <color name="green_200">#AB4CAF50</color>
+    <color name="green_400">#98285B2A</color>
+    <color name="red_200">#A7A93B60</color>
+    <color name="red_400">#8CC31D10</color>
+    <color name="yellow">#FFE500</color>
+    <color name="yellow_200">#AEBFB556</color>
+    <color name="yellow_400">#A7CAB609</color>
+    <color name="purple">#BB86FC</color>
+
+
+
+</resources>

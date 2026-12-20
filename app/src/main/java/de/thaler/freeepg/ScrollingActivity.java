@@ -1,0 +1,239 @@
+package de.thaler.freeepg;
+
+import static de.thaler.freeepg.Main.allChannels;
+import static de.thaler.freeepg.Main.allPrograms;
+import static de.thaler.freeepg.MainActivity.mPreferenz;
+
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.os.Build;
+import android.os.Bundle;
+
+import com.google.android.material.appbar.CollapsingToolbarLayout;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+
+import android.text.Html;
+import android.text.Spanned;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.HorizontalScrollView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
+
+
+import de.thaler.freeepg.databinding.ActivityScrollingBinding;
+
+public class ScrollingActivity extends AppCompatActivity {
+    static String LOG_TAG = "myLog ScrollingActivity";
+    @SuppressLint("StaticFieldLeak")
+    private static HorizontalScrollView scrolling;
+    private static long timestampfullHour;
+
+
+    @SuppressLint("UseCompatLoadingForDrawables")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        ActivityScrollingBinding binding = ActivityScrollingBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        Toolbar toolbar = binding.toolbar;
+        setSupportActionBar(toolbar);
+        CollapsingToolbarLayout toolBarLayout = binding.toolbarLayout;
+        toolBarLayout.setTitle(getTitle());
+
+        FloatingActionButton fab = binding.fab;
+        fab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                StringBuilder stringBuilder = new StringBuilder();
+                for (TVChannel channel : allChannels) {
+                    stringBuilder.append(channel.getChannel()).append("\n");
+                }
+                AlertDialog.Builder builder = new AlertDialog.Builder(ScrollingActivity.this);
+                builder.setTitle("alle Sender")
+                        .setIcon(getDrawable(R.mipmap.ic_tv_round))
+                        .setMessage(stringBuilder.toString())
+                        .setCancelable(true)
+                        .setPositiveButton("close", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                dialog.cancel();
+                            }
+                        });
+                AlertDialog dialog  = builder.create();
+                dialog.show();
+                /*
+                Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
+                        .setAction("Action", null)
+                        .setAnchorView(R.id.fab).show();
+
+                 */
+            }
+        });
+
+        /// anzeige in der scrolling view ////////////////////
+
+        long timestamp1 = System.currentTimeMillis();
+
+        // die volle Stunde fuer start in scrolling
+        Calendar calendar = Calendar.getInstance(TimeZone.getDefault());
+        int hourNow = calendar.get(Calendar.HOUR_OF_DAY); // 0-23
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        //volle aktuelle stunde als timestamp - vorzeitig anzeigen
+        timestampfullHour = (calendar.getTimeInMillis()/1000);// - mPreferenz.getInt("preHour", 3600);
+
+        Log.i(LOG_TAG, "timestampfullHour " + timestampfullHour);
+
+        scrolling = findViewById(R.id.scrolling);
+
+        // linke spalte mit kurzen sendernamen
+        LinearLayout title = findViewById(R.id.title);
+        Main.channelLine(this, title);  // vertical line with sendernames
+
+        // das view über alles
+        LinearLayout frame = new LinearLayout(this);
+        frame.setOrientation(LinearLayout.VERTICAL);
+        // zeitleiste startet um $HouerStart , wie oft? -> "days"
+        frame.addView(Main.timeLine(mPreferenz.getInt("days", 1), hourNow));
+
+        // sortieren
+        allChannels.sort((a, b) -> Integer.compare(a.getNumber(), b.getNumber()));
+
+        int z = 0;
+        for (TVChannel tvChannel: allChannels) {  // in alle sendernamen
+            if (tvChannel.getShow()) {
+                LinearLayout line = new LinearLayout(this);
+                for (TVProgram program : allPrograms) { // in alle klassen suchen
+                    // ab jetzt bis ... 24h = 86400
+                    if (tvChannel.getChannel().equals(program.getChannel())    // sender in der liste == class?
+                            && (program.getStart() > timestampfullHour)
+                            && (program.getStop() < timestampfullHour + (60 * 60 * 24))) {
+
+                        // textview pro sendung
+                        //Log.i(LOG_TAG, "- " + program.getTitle());
+                        TextView textView = new TextView(this);
+                        textView.setHeight(mPreferenz.getInt("ViewHeight", 16));
+                        textView.setTextSize(22);
+                        textView.setTextColor(getColor(R.color.black));
+                        textView.setMaxLines(1);
+                        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT);
+                        params.setMargins(0, 0, 0, 0);
+                        if (z++ == 0) {   // das erste feld soll sich in die anfangszeit einreihen
+                            // Log.i(LOG_TAG, "diff in min; " + ((program.getStart() - (System.currentTimeMillis() / 1000))/60));
+                            int space = ((int) ((program.getStart() - timestampfullHour) / 60)
+                                    * mPreferenz.getInt("scale", 10));
+                            //Log.i(LOG_TAG, "space: " + space);
+                            params.setMarginStart((int) space); // erste element aufruecken
+
+                        }
+                        textView.setLayoutParams(params);
+                        textView.setPadding(12, 0, 0, 0);
+                        // laenge der sendung = laenge der textview
+                        int len = (int) (program.getStop() - program.getStart()) / 60;  // in min
+                        textView.setWidth((int) len * mPreferenz.getInt("scale", 10));
+
+                        textView.setBackgroundResource(R.drawable.shapes_program);
+                        // setze die farbe fuer border des views
+                        Main.setShapes(textView, program.getCategory());
+                        textView.setText(program.getTitle());
+                        textView.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                Spanned message;  // markup text
+                                //Creating dialog box
+                                SimpleDateFormat simpleDateFormat
+                                        = new SimpleDateFormat("HH:mm", Locale.getDefault());
+                                String html = String.format("%s" +
+                                                "<br />%s <i>minutes</i>" +
+                                                "<br /><i>begin: %s - end: %s</i>" +
+                                                "<br /><b>%s</b>",
+                                        program.getDescription(),
+                                        len,
+                                        simpleDateFormat.format(program.getStart() * 1000),
+                                        simpleDateFormat.format(program.getStop() * 1000),
+                                        program.getCategory());
+
+                                // spanned string to html format
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                    message = Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY);
+                                } else {
+                                    message = Html.fromHtml(html);
+                                }
+
+                                AlertDialog.Builder builder = new AlertDialog.Builder(ScrollingActivity.this);
+                                builder.setTitle(program.getTitle())
+                                        .setIcon(getDrawable(R.mipmap.ic_tv_round))
+                                        .setMessage(message)
+                                        .setCancelable(true)
+                                        .setPositiveButton("close", new DialogInterface.OnClickListener() {
+                                            @Override
+                                            public void onClick(DialogInterface dialog, int which) {
+                                                dialog.cancel();
+                                            }
+                                        });
+                                AlertDialog dialog = builder.create();
+                                dialog.show();
+                            }
+                        });
+                        line.addView(textView);
+                    }
+                }
+                frame.addView(line);
+                //frame.addView(zeiger);
+                z = 0;
+            }
+        }
+        scrolling.addView(frame);
+
+        long timestamp2 = System.currentTimeMillis();
+        Log.v(LOG_TAG, "Scrolling: durch in " + (timestamp2-timestamp1) / 1000);
+
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // start timestamp - jetzt timestamp * multiplikator = springt nach aktuelle uhrzeit
+        long flipTo = ((((System.currentTimeMillis() / 1000) - timestampfullHour) / 60)
+                * mPreferenz.getInt("scale", 10));
+        scrolling.post(() -> scrolling.scrollTo((int) flipTo,0));
+    }
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+    }
+
+    public long DateStringToTimesStamp(String DateString) {
+        Calendar cal = Calendar.getInstance(Locale.getDefault());
+        @SuppressLint("SimpleDateFormat") // zB start="20261203062000"
+        DateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
+        Date date = null;
+        try {
+            date = (Date) formatter.parse(DateString);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+        assert date != null;
+        cal.setTime(date);
+        return cal.getTimeInMillis() / 1000L;
+    }
+}
