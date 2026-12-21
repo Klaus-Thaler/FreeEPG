@@ -72,6 +72,9 @@ public class ScrollingActivity extends AppCompatActivity {
         CollapsingToolbarLayout toolBarLayout = binding.toolbarLayout;
         toolBarLayout.setTitle(getTitle());
 
+
+        // TODO: 21.12.26  checkbox
+        // https://stackoverflow.com/questions/9763643/how-to-add-a-check-box-to-an-alert-dialog
         FloatingActionButton fab = binding.fab;
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -113,9 +116,8 @@ public class ScrollingActivity extends AppCompatActivity {
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
         //volle aktuelle stunde als timestamp - vorzeitig anzeigen
-        timestampfullHour = (calendar.getTimeInMillis()/1000);// - mPreferenz.getInt("preHour", 3600);
-
-        Log.i(LOG_TAG, "timestampfullHour " + timestampfullHour);
+        timestampfullHour = (calendar.getTimeInMillis()/1000)
+                - (mPreferenz.getInt("preHour", 1) * 3600L);
 
         scrolling = findViewById(R.id.scrolling);
 
@@ -127,6 +129,18 @@ public class ScrollingActivity extends AppCompatActivity {
         LinearLayout frame = new LinearLayout(this);
         frame.setOrientation(LinearLayout.VERTICAL);
         // zeitleiste startet um $HouerStart , wie oft? -> "days"
+        // zeitleiste vor setzen
+
+
+
+
+        //hourNow = 0;
+        hourNow = hourNow - (mPreferenz.getInt("preHour", 1));
+
+        if (hourNow < 0) hourNow = 24 + hourNow;
+
+        Log.i(LOG_TAG, "hourNow " + hourNow);
+
         frame.addView(Main.timeLine(mPreferenz.getInt("days", 1), hourNow));
 
         // sortieren
@@ -145,7 +159,7 @@ public class ScrollingActivity extends AppCompatActivity {
                         // textview pro sendung
                         //Log.i(LOG_TAG, "- " + program.getTitle());
                         TextView textView = new TextView(this);
-                        textView.setHeight(mPreferenz.getInt("ViewHeight", 16));
+                        textView.setHeight(mPreferenz.getInt("viewHeight", 16));
                         textView.setTextSize(22);
                         textView.setTextColor(getColor(R.color.black));
                         textView.setMaxLines(1);

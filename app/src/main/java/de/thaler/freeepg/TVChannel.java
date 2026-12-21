@@ -18,7 +18,6 @@ package de.thaler.freeepg;
 
 public class TVChannel extends MainActivity{
     static String LOG_TAG = "myLog TVChannel";
-    private int id = 0;
     private boolean show = false;
     private int number = 0;
     private String channel = "no channel";

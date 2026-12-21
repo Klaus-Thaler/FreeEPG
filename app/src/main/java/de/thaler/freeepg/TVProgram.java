@@ -52,7 +52,6 @@ public class TVProgram {
     }
 
     // Getter
-    public int getID () { return id; }
     public String getTitle () { return title; }
     public String getDescription () { return description; }
     public String getCategory () { return category; }

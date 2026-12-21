@@ -238,6 +238,12 @@ public class Main extends MainActivity {
      */
     @SuppressLint("UseCompatLoadingForDrawables")
     public static LinearLayout timeLine(int days, int fullHour) {
+
+        Log.i(LOG_TAG, "hour " + (fullHour - mPreferenz.getInt("preHour", 1)));
+
+        // TODO: 21.12.26 hier eine verschiebung
+
+
         // timeline
         LinearLayout line = new LinearLayout(mainActivity);
         line.setOrientation(LinearLayout.HORIZONTAL);
@@ -247,14 +253,14 @@ public class Main extends MainActivity {
                 "13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00",
                 "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00",
                 "23:30"};
-        for (int i = 0; i < days; i++) { // anzeige mehrerer wochen
+        for (int i = 0; i < days; i++) { // anzeige mehrerer Tage
             int h = 0;  // begrenzt die While
             int a = fullHour * 2;  // 2 halbe stunden
             while (h < 48) { // alle halbe stunde (24 * 2)
                 TextView textView = new TextView(mainActivity);
                 textView.setTextSize(22);
                 textView.setTextColor(mainActivity.getColor(R.color.black));
-                textView.setHeight(mPreferenz.getInt("ViewHeight",16));
+                textView.setHeight(mPreferenz.getInt("viewHeight",16));
                 textView.setMaxLines(1);
                 textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -293,7 +299,7 @@ public class Main extends MainActivity {
         textViewTime.setText(String.format("%s.%s.",DayNow, MonthNow + 1));
         textViewTime.setTextSize(22);
         textViewTime.setTextColor(mainActivity.getColor(R.color.black));
-        textViewTime.setHeight(mPreferenz.getInt("ViewHeight",16));
+        textViewTime.setHeight(mPreferenz.getInt("viewHeight",16));
         textViewTime.setMaxLines(1);
         textViewTime.setTextColor(Color.BLACK);
         textViewTime.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
@@ -313,7 +319,7 @@ public class Main extends MainActivity {
                 textView.setText(ShortSenderName(tvChannel.getChannel()));
                 textView.setTextSize(22);
                 textView.setTextColor(mainActivity.getColor(R.color.black));
-                textView.setHeight(mPreferenz.getInt("ViewHeight", 16));
+                textView.setHeight(mPreferenz.getInt("viewHeight", 16));
                 textView.setMaxLines(1);
                 textView.setTextColor(Color.BLACK);
                 textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
@@ -348,47 +354,6 @@ public class Main extends MainActivity {
 
             }
         }
-        /*
-                TextView textView = new TextView(mainActivity);
-                textView.setText(ShortSenderName(tvChannel.getChannel()));
-                textView.setTextSize(22);
-                textView.setTextColor(mainActivity.getColor(R.color.black));
-                textView.setHeight(mPreferenz.getInt("ViewHeight",16));
-                textView.setMaxLines(1);
-                textView.setTextColor(Color.BLACK);
-                textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
-                params.setMargins(0, 0, 0, 0);
-                textView.setLayoutParams(params);
-                textView.setWidth((int) convertDpToPixel(mainActivity, 120));
-                textView.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
-                title.addView(textView);
-                // click
-                textView.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                        // Icon Of Alert Dialog
-                        builder.setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
-                        builder.setTitle(ShortSenderName(tvChannel.getChannel()))
-                                .setMessage(programsNow(tvChannel.getChannel()))
-                                .setCancelable(true)
-                                .setPositiveButton("close", new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        dialog.cancel();
-                                    }
-                                });
-                        AlertDialog dialog = builder.create();
-                        dialog.show();
-                    }
-                });
-            }
-        }
-
-         */
     }
 
     /**

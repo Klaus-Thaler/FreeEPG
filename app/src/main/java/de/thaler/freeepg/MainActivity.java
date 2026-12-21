@@ -104,28 +104,24 @@ public class MainActivity extends AppCompatActivity {
         // TODO: 26.11.26   color 
         mPreferenz = this.getSharedPreferences("MyPref", 0);
         mPreferenzEditor = mPreferenz.edit();
-        mPreferenzEditor.putInt("ViewHeight", (int) Main.convertDpToPixel(this,24)).apply();
-        mPreferenzEditor.putInt("scale", 16).apply();
-        mPreferenzEditor.putString("xmlDir", "xml").apply();
-        mPreferenzEditor.putString("xmlFileName", "epg.xml").apply();
-        //mPreferenzEditor.putInt("preHour", 3600).apply();
+        mPreferenzEditor.putInt("viewHeight", 64).apply(); // how high the field should be
+        mPreferenzEditor.putInt("scale", 16).apply(); // how wide the field should be
+        mPreferenzEditor.putString("xmlDir", "xml").apply(); // name of download dir
+        mPreferenzEditor.putString("xmlFileName", "epg.xml").apply(); // name of download file
+        mPreferenzEditor.putInt("preHour", 6).apply(); // display now minus hours before
 
         defaltChannelList = new String[]{
                 "DasErste.de", "ONE.de",  "ARD-alpha.de", "3sat.de",
                 "ZDF.de", "ZDFinfo.de", "zdf_neo.de",
                 "ARTE.de", "phoenix.de", "tagesschau24.de", "n-tv.de",
                 "NDRSchleswig-Holstein.de", "WDR.de",
-
                 "SAT1.de", "ProSieben.de", "RTL.de", "SuperRTL.de", "VOX.de", "KabelEins.de",
-                "MTV.de", "N24Doku.de","DF1.de", "KiKA.de"
-
-                /*
+                "MTV.de", "N24Doku.de","DF1.de", "KiKA.de",
                 "BRFernsehenNord.de", "BRFernsehenSud.de", "hr.de", "MDRSachsen-Anhalt.de",
                 "MDRSachsen-Anhalt.de", "MDRThuringen.de", "NDRFernsehenHamburg.de",
                 "NDRFernsehenMecklenburg-Vorpommern.de",
                 "NDRFernsehenNiedersachsen.de",  "rbbBerlin.de",
                 "rbbBrandenburg.de", "RadioBremenTV.de", "SWRBW.de", "SWRRP.de"
-                */
                 };
 
         // bild zum start
