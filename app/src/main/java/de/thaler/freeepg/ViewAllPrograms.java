@@ -19,10 +19,15 @@ package de.thaler.freeepg;
 import static de.thaler.freeepg.Main.allChannels;
 import static de.thaler.freeepg.Main.allPrograms;
 import static de.thaler.freeepg.MainActivity.mPreferenz;
+import static de.thaler.freeepg.MainActivity.mainActivity;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -34,13 +39,16 @@ import androidx.appcompat.widget.Toolbar;
 
 import android.text.Html;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.io.File;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -50,10 +58,10 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 
-import de.thaler.freeepg.databinding.ActivityScrollingBinding;
+import de.thaler.freeepg.databinding.ActivityViewallprogramsBinding;
 
-public class ScrollingActivity extends AppCompatActivity {
-    static String LOG_TAG = "myLog ScrollingActivity";
+public class ViewAllPrograms extends AppCompatActivity {
+    static String LOG_TAG = "myLog ViewAllPrograms";
     @SuppressLint("StaticFieldLeak")
     private static HorizontalScrollView scrolling;
     private static long timestampfullHour;
@@ -64,7 +72,7 @@ public class ScrollingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        ActivityScrollingBinding binding = ActivityScrollingBinding.inflate(getLayoutInflater());
+        ActivityViewallprogramsBinding binding = ActivityViewallprogramsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         Toolbar toolbar = binding.toolbar;
@@ -75,33 +83,39 @@ public class ScrollingActivity extends AppCompatActivity {
 
         // TODO: 21.12.26  checkbox
         // https://stackoverflow.com/questions/9763643/how-to-add-a-check-box-to-an-alert-dialog
+
         FloatingActionButton fab = binding.fab;
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 StringBuilder stringBuilder = new StringBuilder();
                 for (TVChannel channel : allChannels) {
-                    stringBuilder.append(channel.getChannel()).append("\n");
+                    // Channel names consisting of numbers must not be displayed
+                    if (!TextUtils.isDigitsOnly(channel.getChannel()) && channel.getShow()) {
+                        stringBuilder.append(channel.getChannel()).append("\n");
+                    }
                 }
-                AlertDialog.Builder builder = new AlertDialog.Builder(ScrollingActivity.this);
-                builder.setTitle("alle Sender")
-                        .setIcon(getDrawable(R.mipmap.ic_tv_round))
+                AlertDialog.Builder builder = new AlertDialog.Builder(ViewAllPrograms.this,
+                        R.style.programDialogTheme);
+                builder.setTitle("Configure channels")
+                        .setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground))
                         .setMessage(stringBuilder.toString())
                         .setCancelable(true)
-                        .setPositiveButton("close", new DialogInterface.OnClickListener() {
+                        .setPositiveButton(" close ", new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
                                 dialog.cancel();
                             }
                         });
+                builder.setNegativeButton(" more... ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.cancel();
+                    }
+                });
+
                 AlertDialog dialog  = builder.create();
                 dialog.show();
-                /*
-                Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-                        .setAction("Action", null)
-                        .setAnchorView(R.id.fab).show();
-
-                 */
             }
         });
 
@@ -159,14 +173,14 @@ public class ScrollingActivity extends AppCompatActivity {
                         // textview pro sendung
                         //Log.i(LOG_TAG, "- " + program.getTitle());
                         TextView textView = new TextView(this);
-                        textView.setHeight(mPreferenz.getInt("viewHeight", 16));
-                        textView.setTextSize(22);
+                        textView.setTextSize(mPreferenz.getInt("viewTextSize", 22));
                         textView.setTextColor(getColor(R.color.black));
                         textView.setMaxLines(1);
                         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                                ViewGroup.LayoutParams.WRAP_CONTENT);
-                        params.setMargins(0, 0, 0, 0);
+                                Main.convertDpToPixel(mainActivity,
+                                        mPreferenz.getInt("programViewHeight", 44)) - 8);
+                        params.setMargins(0, 4, 0, 4);
                         if (z++ == 0) {   // das erste feld soll sich in die anfangszeit einreihen
                             // Log.i(LOG_TAG, "diff in min; " + ((program.getStart() - (System.currentTimeMillis() / 1000))/60));
                             int space = ((int) ((program.getStart() - timestampfullHour) / 60)
@@ -209,7 +223,8 @@ public class ScrollingActivity extends AppCompatActivity {
                                     message = Html.fromHtml(html);
                                 }
 
-                                AlertDialog.Builder builder = new AlertDialog.Builder(ScrollingActivity.this);
+                                AlertDialog.Builder builder = new AlertDialog.Builder(
+                                        ViewAllPrograms.this, R.style.programDialogTheme);
                                 builder.setTitle(program.getTitle())
                                         .setIcon(getDrawable(R.mipmap.ic_tv_round))
                                         .setMessage(message)
@@ -220,6 +235,15 @@ public class ScrollingActivity extends AppCompatActivity {
                                                 dialog.cancel();
                                             }
                                         });
+                                // sender icon anzeigen
+                                String downloadDir = mPreferenz.getString("logoDir","logo");
+                                File dir = new File(mainActivity.getExternalFilesDir(null), downloadDir);
+                                String filePath = dir + File.separator + tvChannel.getChannel() + ".png";
+                                if (new File(filePath).exists()) {
+                                    Bitmap bmp = BitmapFactory.decodeFile(filePath);
+                                    Drawable drawable = new BitmapDrawable(getResources(), bmp);
+                                    builder.setIcon(drawable);
+                                }
                                 AlertDialog dialog = builder.create();
                                 dialog.show();
                             }

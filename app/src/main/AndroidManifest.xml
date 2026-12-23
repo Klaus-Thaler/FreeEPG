@@ -14,7 +14,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FreeEPG">
         <activity
-            android:name=".ScrollingActivity"
+            android:name=".ChannelSetup"
+            android:exported="false"
+            android:label="@string/title_activity_channel_setup"
+            android:theme="@style/Theme.FreeEPG.NoActionBar" />
+        <activity
+            android:name=".ViewAllPrograms"
             android:exported="false"
             android:label="@string/title_activity_scrolling"
             android:theme="@style/Theme.FreeEPG.NoActionBar" />

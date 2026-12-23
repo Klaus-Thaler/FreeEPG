@@ -21,9 +21,14 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Html;
 import android.text.Spanned;
 import android.util.DisplayMetrics;
@@ -31,6 +36,7 @@ import android.util.Log;
 import android.util.Xml;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -194,8 +200,8 @@ public class Main extends MainActivity {
             Log.i(LOG_TAG, "datensaetze " + allPrograms.toArray().length);
             Log.v(LOG_TAG, "Main: durch in " + (timestamp2 - timestamp1) / 1000);
 
-            // channel wird angezeigt
-            int z = 0;      // 0 ist nicht anzeigen reienfolge wie in default liste
+            // diese channels werden angezeigt
+            int z = 0;      // jeder channel aus defaultChannelList bekommt eine nummer
             for (String defChannel : MainActivity.mainActivity.defaltChannelList) {
                 for (TVChannel channel : allChannels) {
                     if (defChannel.equals(channel.getChannel())) {
@@ -204,28 +210,35 @@ public class Main extends MainActivity {
                     }
                 }
             }
+            // downloads der icons
+            new Handler(Looper.getMainLooper()).post(Main::downloadIcons);
 
-            Intent newIntent = new Intent(mainActivity, ScrollingActivity.class);
+            Intent newIntent = new Intent(mainActivity, ViewAllPrograms.class);
             mainActivity.startActivity(newIntent);
             mainActivity.finish();
         }
     }
-    public static void downloadLogos() {
+
+    /**
+     * downloads the logos for the default channels
+     */
+    public static void downloadIcons() {
         String downloadDir = mPreferenz.getString("logoDir","logo");
         File dir = new File(mainActivity.getExternalFilesDir(null), downloadDir);
         if (!dir.exists() && !dir.mkdirs())
             Log.e(LOG_TAG, "The download folder could not be created"); // return;
 
-        //File oldFile = new File(dir, ".png");
-        // epg file vorhanden?
-        //if (!oldFile.exists()) { // logo no exist Log.i(LOG_TAG, "no exist: " + oldFile);
         for (TVChannel tvChannel : allChannels) {
-            // download icon pictures
-            long downloadId = FileDownloader.download(mainActivity,
-                    downloadDir,
-                    tvChannel.getIcon(),
-                    tvChannel.getChannel() + ".png", true);
-            Log.i(LOG_TAG, "download id: " + downloadId);
+            if (tvChannel.getShow() // nur download, wenn noch nicht vorhanden
+                && ! new File(dir, tvChannel.getChannel() + ".png").exists()) {
+                //Log.e(LOG_TAG, "download " + tvChannel.getChannel() + ".png");
+                // download icon pictures, only if show
+                long downloadId = FileDownloader.download(mainActivity,
+                        downloadDir,
+                        tvChannel.getIcon(),
+                        tvChannel.getChannel() + ".png", true);
+                //Log.i(LOG_TAG, "download id: " + downloadId);
+            }
         }
     }
 
@@ -258,14 +271,14 @@ public class Main extends MainActivity {
             int a = fullHour * 2;  // 2 halbe stunden
             while (h < 48) { // alle halbe stunde (24 * 2)
                 TextView textView = new TextView(mainActivity);
-                textView.setTextSize(22);
+                textView.setTextSize( mPreferenz.getInt("viewTextSize", 22));
                 textView.setTextColor(mainActivity.getColor(R.color.black));
-                textView.setHeight(mPreferenz.getInt("viewHeight",16));
                 textView.setMaxLines(1);
                 textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
+                        Main.convertDpToPixel(mainActivity,
+                                mPreferenz.getInt("timeLineViewHeight", 44)) - 8);
                 params.setMargins(0, 0, 0, 0);
                 textView.setLayoutParams(params);
                 textView.setPadding(12, 0, 0, 0);
@@ -297,61 +310,104 @@ public class Main extends MainActivity {
         int DayNow = calendar.get(Calendar.DAY_OF_MONTH);
         TextView textViewTime = new TextView(mainActivity);
         textViewTime.setText(String.format("%s.%s.",DayNow, MonthNow + 1));
-        textViewTime.setTextSize(22);
+        textViewTime.setTextSize( mPreferenz.getInt("viewTextSize", 22));
         textViewTime.setTextColor(mainActivity.getColor(R.color.black));
-        textViewTime.setHeight(mPreferenz.getInt("viewHeight",16));
+
         textViewTime.setMaxLines(1);
         textViewTime.setTextColor(Color.BLACK);
         textViewTime.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
         LinearLayout.LayoutParams paramsTime = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        paramsTime.setMargins(0, 0, 0, 0);
+                Main.convertDpToPixel(mainActivity,
+                        mPreferenz.getInt("timeLineViewWidth", 44)) - 8,
+                Main.convertDpToPixel(mainActivity,
+                        mPreferenz.getInt("timeLineViewHeight", 44)) - 8);
+        paramsTime.setMargins(4, 0, 4, 0);
         textViewTime.setLayoutParams(paramsTime);
-        textViewTime.setWidth((int) convertDpToPixel(mainActivity, 120));
         textViewTime.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
         title.addView(textViewTime);
+
+        // logo directory
+        String downloadDir = mPreferenz.getString("logoDir","logo");
+        File dir = new File(mainActivity.getExternalFilesDir(null), downloadDir);
 
         for (TVChannel tvChannel : allChannels) {
             if (tvChannel.getShow()) {
                 //Log.i(LOG_TAG, "sortiert: " + tvChannel.getShow() + " " + tvChannel.getDisplayName());
-                TextView textView = new TextView(mainActivity);
-                textView.setText(ShortSenderName(tvChannel.getChannel()));
-                textView.setTextSize(22);
-                textView.setTextColor(mainActivity.getColor(R.color.black));
-                textView.setHeight(mPreferenz.getInt("viewHeight", 16));
-                textView.setMaxLines(1);
-                textView.setTextColor(Color.BLACK);
-                textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
-                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT);
-                params.setMargins(0, 0, 0, 0);
-                textView.setLayoutParams(params);
-                textView.setWidth((int) convertDpToPixel(mainActivity, 120));
-                textView.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
-                title.addView(textView);
-                // click
-                textView.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        AlertDialog.Builder builder = new AlertDialog.Builder(context);
-                        // Icon Of Alert Dialog
-                        builder.setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
-                        builder.setTitle(ShortSenderName(tvChannel.getChannel()))
-                                .setMessage(programsNow(tvChannel.getChannel()))
-                                .setCancelable(true)
-                                .setPositiveButton("close", new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        dialog.cancel();
-                                    }
-                                });
-                        AlertDialog dialog = builder.create();
-                        dialog.show();
-                    }
-                });
 
+                String filePath = dir + File.separator + tvChannel.getChannel() + ".png";
+                if (new File(filePath).exists()) {
+                    ImageView imageView = new ImageView(mainActivity);
+                    imageView.setBackgroundColor(mainActivity.getColor(R.color.gray));
+                    Bitmap bmp = BitmapFactory.decodeFile(filePath);
+                    imageView.setImageBitmap(bmp);
+
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                            (int) Main.convertDpToPixel(mainActivity,
+                                    mPreferenz.getInt("viewWidth", 44)) - 8,
+                            (int) Main.convertDpToPixel(mainActivity,
+                                    mPreferenz.getInt("viewHeight", 44)) - 8);
+                    params.setMargins(4, 4, 4, 4);
+                    imageView.setLayoutParams(params);
+                    imageView.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            AlertDialog.Builder builder = new AlertDialog.Builder(context,
+                                    R.style.programDialogTheme);
+                            // Icon Of Alert Dialog
+                            builder.setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
+                            builder.setTitle(ShortSenderName(tvChannel.getChannel()))
+                                    .setMessage(programsNow(tvChannel.getChannel()))
+                                    .setCancelable(true)
+                                    .setPositiveButton("close", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            dialog.cancel();
+                                        }
+                                    });
+                            AlertDialog dialog = builder.create();
+                            dialog.show();
+                        }
+                    });
+                    title.addView(imageView);
+                } else {
+                    TextView textView = new TextView(mainActivity);
+                    textView.setText(ShortSenderName(tvChannel.getChannel()));
+                    textView.setTextSize(22);
+                    textView.setTextColor(mainActivity.getColor(R.color.black));
+                    textView.setWidth(mPreferenz.getInt("viewWidth", 16));
+                    textView.setHeight(mPreferenz.getInt("viewHeight", 16));
+                    textView.setMaxLines(1);
+                    textView.setTextColor(Color.BLACK);
+                    textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
+                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT);
+                    params.setMargins(0, 0, 0, 0);
+                    textView.setLayoutParams(params);
+                    textView.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
+                    title.addView(textView);
+                    textView.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            AlertDialog.Builder builder = new AlertDialog.Builder(context,
+                                    R.style.programDialogTheme);
+                            // Icon Of Alert Dialog
+                            builder.setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
+                            builder.setTitle(ShortSenderName(tvChannel.getChannel()))
+                                    .setMessage(programsNow(tvChannel.getChannel()))
+                                    .setCancelable(true)
+                                    .setPositiveButton("close", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            dialog.cancel();
+                                        }
+                                    });
+                            AlertDialog dialog = builder.create();
+                            dialog.show();
+                        }
+                    });
+                    title.addView(textView);
+                }
             }
         }
     }
@@ -490,11 +546,11 @@ public class Main extends MainActivity {
          */
     }
 
-    public static float convertDpToPixel(Context context, float dp) {
-        return dp * ((float) context.getResources().getDisplayMetrics().densityDpi / DisplayMetrics.DENSITY_DEFAULT);
+    public static int convertDpToPixel(Context context, int dp) {
+        return dp * (context.getResources().getDisplayMetrics().densityDpi / DisplayMetrics.DENSITY_DEFAULT);
     }
 
-    public static float convertPixelToDPp(Context context, int pixel) {
-        return pixel * (DisplayMetrics.DENSITY_DEFAULT / (float) context.getResources().getDisplayMetrics().densityDpi);
+    public static int convertPixelToDPp(Context context, int pixel) {
+        return pixel * (DisplayMetrics.DENSITY_DEFAULT / context.getResources().getDisplayMetrics().densityDpi);
     }
 }

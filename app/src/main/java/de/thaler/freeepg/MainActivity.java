@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity {
         if (finishedId == downloadId) {
             progressBar.setVisibility(View.INVISIBLE);
 
-            Intent newIntent = new Intent(context, ScrollingActivity.class);
+            Intent newIntent = new Intent(context, ViewAllPrograms.class);
             startActivity(newIntent);
             //finish();
             // Hier optional den Download-Status prüfen
@@ -104,7 +104,11 @@ public class MainActivity extends AppCompatActivity {
         // TODO: 26.11.26   color 
         mPreferenz = this.getSharedPreferences("MyPref", 0);
         mPreferenzEditor = mPreferenz.edit();
-        mPreferenzEditor.putInt("viewHeight", 64).apply(); // how high the field should be
+        mPreferenzEditor.putInt("programViewWidth", 128).apply(); // how high the field should be, in dp
+        mPreferenzEditor.putInt("programViewHeight", 44).apply(); // how high the field should be, in dp
+        mPreferenzEditor.putInt("timeLineViewWidth", 128).apply(); // how high the field should be, in dp
+        mPreferenzEditor.putInt("timeLineViewHeight", 32).apply(); // how high the field should be, in dp
+        mPreferenzEditor.putInt("viewTextSize", 22).apply();
         mPreferenzEditor.putInt("scale", 16).apply(); // how wide the field should be
         mPreferenzEditor.putString("xmlDir", "xml").apply(); // name of download dir
         mPreferenzEditor.putString("xmlFileName", "epg.xml").apply(); // name of download file
@@ -147,7 +151,7 @@ public class MainActivity extends AppCompatActivity {
         String downloadDirString = mPreferenz.getString("xmlDir","xml");
         String fileNameString = mPreferenz.getString("xmlFileName","epg.xml");
         File dir = new File(getExternalFilesDir(null), downloadDirString);
-        if (!dir.exists() && !dir.mkdirs()) Log.e(LOG_TAG, "Ordner konnte nicht erstellt werden"); // return;
+        if (!dir.exists() && !dir.mkdirs()) Log.e(LOG_TAG, "The folder could not be created."); // return;
 
         // remove old file
         File oldFile = new File(dir, fileNameString);
