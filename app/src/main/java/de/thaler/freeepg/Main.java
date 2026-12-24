@@ -16,6 +16,10 @@ package de.thaler.freeepg;
  * limitations under the License.
  */
 
+import static android.view.Gravity.CENTER;
+import static android.view.Gravity.LEFT;
+import static android.view.Gravity.RIGHT;
+
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -34,6 +38,7 @@ import android.text.Spanned;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.Xml;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -56,6 +61,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TimeZone;
 
 public class Main extends MainActivity {
@@ -229,15 +235,18 @@ public class Main extends MainActivity {
             Log.e(LOG_TAG, "The download folder could not be created"); // return;
 
         for (TVChannel tvChannel : allChannels) {
-            if (tvChannel.getShow() // nur download, wenn noch nicht vorhanden
-                && ! new File(dir, tvChannel.getChannel() + ".png").exists()) {
+            if (tvChannel.getShow()  // nur die zu anzeigenden Channel
+                    // nur download, wenn es einen link gibt & wenn noch nicht vorhanden
+                    && ! new File(dir, tvChannel.getChannel() + ".png").exists()
+                    && !tvChannel.getIcon().equals( "no icon")
+            ) {
                 //Log.e(LOG_TAG, "download " + tvChannel.getChannel() + ".png");
-                // download icon pictures, only if show
+                // download icon pictures, only if show and in xml exist
                 long downloadId = FileDownloader.download(mainActivity,
-                        downloadDir,
-                        tvChannel.getIcon(),
-                        tvChannel.getChannel() + ".png", true);
-                //Log.i(LOG_TAG, "download id: " + downloadId);
+                    downloadDir,
+                    tvChannel.getIcon(),
+                    tvChannel.getChannel() + ".png", true);
+                    //Log.i(LOG_TAG, "download id: " + downloadId);
             }
         }
     }
@@ -251,12 +260,6 @@ public class Main extends MainActivity {
      */
     @SuppressLint("UseCompatLoadingForDrawables")
     public static LinearLayout timeLine(int days, int fullHour) {
-
-        Log.i(LOG_TAG, "hour " + (fullHour - mPreferenz.getInt("preHour", 1)));
-
-        // TODO: 21.12.26 hier eine verschiebung
-
-
         // timeline
         LinearLayout line = new LinearLayout(mainActivity);
         line.setOrientation(LinearLayout.HORIZONTAL);
@@ -333,20 +336,23 @@ public class Main extends MainActivity {
         for (TVChannel tvChannel : allChannels) {
             if (tvChannel.getShow()) {
                 //Log.i(LOG_TAG, "sortiert: " + tvChannel.getShow() + " " + tvChannel.getDisplayName());
-
+                // gibt es ein Logo?
                 String filePath = dir + File.separator + tvChannel.getChannel() + ".png";
+
+                // layout der Views in der verticalen senderliste
+                LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                        (int) Main.convertDpToPixel(mainActivity,
+                                mPreferenz.getInt("programViewWidth", 44)) - 8,
+                        (int) Main.convertDpToPixel(mainActivity,
+                                mPreferenz.getInt("programViewHeight", 44)) - 8);
+                params.setMargins(4, 4, 4, 4);
+                params.setLayoutDirection(CENTER);
+
                 if (new File(filePath).exists()) {
                     ImageView imageView = new ImageView(mainActivity);
                     imageView.setBackgroundColor(mainActivity.getColor(R.color.gray));
                     Bitmap bmp = BitmapFactory.decodeFile(filePath);
                     imageView.setImageBitmap(bmp);
-
-                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                            (int) Main.convertDpToPixel(mainActivity,
-                                    mPreferenz.getInt("viewWidth", 44)) - 8,
-                            (int) Main.convertDpToPixel(mainActivity,
-                                    mPreferenz.getInt("viewHeight", 44)) - 8);
-                    params.setMargins(4, 4, 4, 4);
                     imageView.setLayoutParams(params);
                     imageView.setOnClickListener(new View.OnClickListener() {
                         @Override
@@ -371,21 +377,14 @@ public class Main extends MainActivity {
                     title.addView(imageView);
                 } else {
                     TextView textView = new TextView(mainActivity);
+                    textView.setLayoutParams(params);
+                    textView.setTextSize(mPreferenz.getInt("viewTextSize", 22));
                     textView.setText(ShortSenderName(tvChannel.getChannel()));
-                    textView.setTextSize(22);
                     textView.setTextColor(mainActivity.getColor(R.color.black));
-                    textView.setWidth(mPreferenz.getInt("viewWidth", 16));
-                    textView.setHeight(mPreferenz.getInt("viewHeight", 16));
                     textView.setMaxLines(1);
                     textView.setTextColor(Color.BLACK);
                     textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
-                    LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT);
-                    params.setMargins(0, 0, 0, 0);
-                    textView.setLayoutParams(params);
                     textView.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
-                    title.addView(textView);
                     textView.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
