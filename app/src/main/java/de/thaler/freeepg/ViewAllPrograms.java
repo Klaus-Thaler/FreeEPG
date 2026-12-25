@@ -38,23 +38,17 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-import android.renderscript.Sampler;
 import android.text.Html;
 import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -62,7 +56,6 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Objects;
@@ -101,7 +94,7 @@ public class ViewAllPrograms extends AppCompatActivity {
                 allChannelDialog.setCancelable(false);
                 Objects.requireNonNull(
                         allChannelDialog.getWindow()).getAttributes().windowAnimations = R.style.animation;
-                ScrollView scrollView = allChannelDialog.findViewById(R.id.dialogAllChannelsDescription);
+
                 //scrollView.setBackground(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
                 LinearLayout linearLayout = allChannelDialog.findViewById(R.id.dialogAllChannelsLinearLayout);
 
