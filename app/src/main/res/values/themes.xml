@@ -23,8 +23,9 @@
 
     <style name="Theme.FreeEPG.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
-    <style name="programDialogTheme" parent="Theme.AppCompat.Light.Dialog.Alert">
-        <item name="android:background">@color/gray_200</item>
+    <style name="animation">
+        <item name="android:windowEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:windowExitAnimation">@android:anim/fade_out</item>
     </style>
 
 </resources>

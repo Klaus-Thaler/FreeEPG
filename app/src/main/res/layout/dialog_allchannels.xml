@@ -3,49 +3,48 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
 
     <TextView
-        android:id="@+id/dialogTitle"
-        android:layout_width="335dp"
-        android:layout_height="36dp"
-        android:layout_marginTop="40dp"
+        android:id="@+id/dialogAllChannelsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="16dp"
+        android:padding="24dp"
+        android:background="@color/red"
         android:text=""
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
-        android:id="@+id/scrollDialogDescription"
+        android:id="@+id/dialogAllChannelsDescription"
         android:layout_width="350dp"
         android:layout_height="306dp"
         android:layout_marginTop="36dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/dialogTitle">
+        app:layout_constraintTop_toBottomOf="@+id/dialogAllChannelsTitle">
+
+        <LinearLayout
+            android:id="@+id/dialogAllChannelsLinearLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="22dp"
+            android:orientation="vertical">
+        </LinearLayout>
     </ScrollView>
 
-    <TextView
-        android:id="@+id/textViewCategory"
-        android:layout_width="215dp"
-        android:layout_height="39dp"
-        android:layout_marginStart="28dp"
-        android:layout_marginTop="60dp"
-        android:text=""
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/scrollDialogDescription" />
-
     <Button
-        android:id="@+id/button"
+        android:id="@+id/dialogAllChannelsButtonClose"
         android:layout_width="118dp"
         android:layout_height="60dp"
-        android:layout_marginStart="8dp"
         android:layout_marginTop="60dp"
         android:text="@string/close"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.095"
-        app:layout_constraintStart_toEndOf="@+id/textViewCategory"
-        app:layout_constraintTop_toBottomOf="@+id/scrollDialogDescription" />
+        app:layout_constraintHorizontal_bias="0.5"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/dialogAllChannelsDescription" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

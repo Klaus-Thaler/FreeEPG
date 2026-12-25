@@ -107,7 +107,7 @@ public class MainActivity extends AppCompatActivity {
         mPreferenzEditor.putInt("programViewWidth", 128).apply(); // how high the field should be, in dp
         mPreferenzEditor.putInt("programViewHeight", 44).apply(); // how high the field should be, in dp
         mPreferenzEditor.putInt("timeLineViewWidth", 128).apply(); // how high the field should be, in dp
-        mPreferenzEditor.putInt("timeLineViewHeight", 32).apply(); // how high the field should be, in dp
+        mPreferenzEditor.putInt("timeLineViewHeight", 44).apply(); // how high the field should be, in dp
         mPreferenzEditor.putInt("viewTextSize", 22).apply();
         mPreferenzEditor.putInt("scale", 16).apply(); // how wide the field should be
         mPreferenzEditor.putString("xmlDir", "xml").apply(); // name of download dir
@@ -115,17 +115,27 @@ public class MainActivity extends AppCompatActivity {
         mPreferenzEditor.putInt("preHour", 6).apply(); // display now minus hours before
 
         defaltChannelList = new String[]{
-                "DasErste.de", "ONE.de",  "ARD-alpha.de", "3sat.de",
-                "ZDF.de", "ZDFinfo.de", "zdf_neo.de",
-                "ARTE.de", "phoenix.de", "tagesschau24.de", "n-tv.de",
-                "NDRSchleswig-Holstein.de", "WDR.de",
-                "SAT1.de", "ProSieben.de", "RTL.de", "SuperRTL.de", "VOX.de", "KabelEins.de",
-                "MTV.de", "N24Doku.de","DF1.de", "KiKA.de",
-                "BRFernsehenNord.de", "BRFernsehenSud.de", "hr.de", "MDRSachsen-Anhalt.de",
-                "MDRSachsen-Anhalt.de", "MDRThuringen.de", "NDRFernsehenHamburg.de",
-                "NDRFernsehenMecklenburg-Vorpommern.de",
-                "NDRFernsehenNiedersachsen.de",  "rbbBerlin.de",
-                "rbbBrandenburg.de", "RadioBremenTV.de", "SWRBW.de", "SWRRP.de"
+                "DasErste.de",
+                "ZDF.de",
+                "ARTE.de", "phoenix.de",
+                "3sat.de",
+                "ONE.de",  "ARD-alpha.de",
+                 "ZDFinfo.de", "zdf_neo.de",
+                "tagesschau24.de", "n-tv.de",
+                // private
+                "SAT1.de", "ProSieben.de", "RTL.de", "SuperRTL.de", "RTLZWEI.de",
+                "VOX.de", "KabelEins.de", "NITRO.de", "DMAX.de",
+                "MTV.de", "N24Doku.de","DF1.de", "KiKA.de", "WELT.de",
+                // lokale
+                "rbbBerlin.de", "rbbBrandenburg.de",
+                "NDR.de", //"NDRSchleswig-Holstein.de", "NDRFernsehenHamburg.de",
+                //"NDRFernsehenMecklenburg-Vorpommern.de", "NDRFernsehenNiedersachsen.de",
+                "WDR.de", // "WDRFernsehenKöln.de", "WDRAachen.de",
+                "SWR.de", // "SWRBW.de", "SWRRP.de",
+                // "RadioBremenTV.de",
+                "MDRSachsen-Anhalt.de", "MDRSachsen-Anhalt.de", "MDRThuringen.de",
+                "BR.de", //""BRFernsehenNord.de", "BRFernsehenSud.de"
+                "hr.de"
                 };
 
         // bild zum start

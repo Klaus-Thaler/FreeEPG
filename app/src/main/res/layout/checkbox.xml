@@ -4,7 +4,7 @@
     android:layout_height="wrap_content" >
 
     <CheckBox
-        android:id="@+id/checkbox"
+        android:id="@+id/channelCheckBox"
         style="?android:attr/textAppearanceMedium"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -23,6 +23,7 @@ import static de.thaler.freeepg.MainActivity.mainActivity;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.DialogInterface;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -37,15 +38,23 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
+import android.renderscript.Sampler;
 import android.text.Html;
 import android.text.Spanned;
 import android.text.TextUtils;
+import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
@@ -53,8 +62,10 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TimeZone;
 
 
@@ -80,42 +91,46 @@ public class ViewAllPrograms extends AppCompatActivity {
         CollapsingToolbarLayout toolBarLayout = binding.toolbarLayout;
         toolBarLayout.setTitle(getTitle());
 
-
-        // TODO: 21.12.26  checkbox
-        // https://stackoverflow.com/questions/9763643/how-to-add-a-check-box-to-an-alert-dialog
-
         FloatingActionButton fab = binding.fab;
         fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                StringBuilder stringBuilder = new StringBuilder();
-                for (TVChannel channel : allChannels) {
-                    // Channel names consisting of numbers must not be displayed
-                    if (!TextUtils.isDigitsOnly(channel.getChannel()) && channel.getShow()) {
-                        stringBuilder.append(channel.getChannel()).append("\n");
+                // dialog erzeugen
+                Dialog allChannelDialog = new Dialog(fab.getContext());
+                allChannelDialog.setContentView(R.layout.dialog_allchannels);
+                allChannelDialog.setCancelable(false);
+                Objects.requireNonNull(
+                        allChannelDialog.getWindow()).getAttributes().windowAnimations = R.style.animation;
+                ScrollView scrollView = allChannelDialog.findViewById(R.id.dialogAllChannelsDescription);
+                //scrollView.setBackground(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
+                LinearLayout linearLayout = allChannelDialog.findViewById(R.id.dialogAllChannelsLinearLayout);
+
+                for (TVChannel tvChannel : allChannels) { // erst alle default sender
+                    if (!TextUtils.isDigitsOnly(tvChannel.getChannel())
+                        && tvChannel.getShow()) {
+                        CheckBox checkBox = new CheckBox(mainActivity);
+                        checkBox.setText(tvChannel.getChannel());
+                        checkBox.setChecked(true);
+                        linearLayout.addView(checkBox);
                     }
                 }
-                AlertDialog.Builder builder = new AlertDialog.Builder(ViewAllPrograms.this,
-                        R.style.programDialogTheme);
-                builder.setTitle("Configure channels")
-                        .setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground))
-                        .setMessage(stringBuilder.toString())
-                        .setCancelable(true)
-                        .setPositiveButton(" close ", new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                dialog.cancel();
-                            }
-                        });
-                builder.setNegativeButton(" more... ", new DialogInterface.OnClickListener() {
+                for (TVChannel tvChannel : allChannels) { // dann alle, die nicht gesetzt sind
+                    if (!TextUtils.isDigitsOnly(tvChannel.getChannel())
+                            && !tvChannel.getShow()) {
+                        CheckBox checkBox = new CheckBox(mainActivity);
+                        checkBox.setText(tvChannel.getChannel());
+                        checkBox.setChecked(false);
+                        linearLayout.addView(checkBox);
+                    }
+                }
+                Button close = allChannelDialog.findViewById(R.id.dialogAllChannelsButtonClose);
+                close.setOnClickListener(new View.OnClickListener() {
                     @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.cancel();
+                    public void onClick(View v) {
+                        allChannelDialog.dismiss();
                     }
                 });
-
-                AlertDialog dialog  = builder.create();
-                dialog.show();
+                allChannelDialog.show();
             }
         });
 
@@ -145,9 +160,6 @@ public class ViewAllPrograms extends AppCompatActivity {
         // zeitleiste startet um $HouerStart , wie oft? -> "days"
         // zeitleiste vor setzen
 
-
-
-
         //hourNow = 0;
         hourNow = hourNow - (mPreferenz.getInt("preHour", 1));
 
@@ -175,11 +187,11 @@ public class ViewAllPrograms extends AppCompatActivity {
                         TextView textView = new TextView(this);
                         textView.setTextSize(mPreferenz.getInt("viewTextSize", 22));
                         textView.setTextColor(getColor(R.color.black));
-                        textView.setMaxLines(1);
+
+                        textView.setGravity(Gravity.CENTER);
                         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                                Main.convertDpToPixel(mainActivity,
-                                        mPreferenz.getInt("programViewHeight", 44)) - 8);
+                                ViewGroup.LayoutParams.WRAP_CONTENT);
                         params.setMargins(0, 4, 0, 4);
                         if (z++ == 0) {   // das erste feld soll sich in die anfangszeit einreihen
                             // Log.i(LOG_TAG, "diff in min; " + ((program.getStart() - (System.currentTimeMillis() / 1000))/60));
@@ -187,14 +199,15 @@ public class ViewAllPrograms extends AppCompatActivity {
                                     * mPreferenz.getInt("scale", 10));
                             //Log.i(LOG_TAG, "space: " + space);
                             params.setMarginStart((int) space); // erste element aufruecken
-
                         }
                         textView.setLayoutParams(params);
                         textView.setPadding(12, 0, 0, 0);
                         // laenge der sendung = laenge der textview
                         int len = (int) (program.getStop() - program.getStart()) / 60;  // in min
                         textView.setWidth((int) len * mPreferenz.getInt("scale", 10));
-
+                        textView.setHeight((int) Main.convertDpToPixel(mainActivity,
+                                mPreferenz.getInt("programViewHeight", 44)) - 8);
+                        textView.setMaxLines(1);
                         textView.setBackgroundResource(R.drawable.shapes_program);
                         // setze die farbe fuer border des views
                         Main.setShapes(textView, program.getCategory());
@@ -223,8 +236,7 @@ public class ViewAllPrograms extends AppCompatActivity {
                                     message = Html.fromHtml(html);
                                 }
 
-                                AlertDialog.Builder builder = new AlertDialog.Builder(
-                                        ViewAllPrograms.this, R.style.programDialogTheme);
+                                AlertDialog.Builder builder = new AlertDialog.Builder(ViewAllPrograms.this);
                                 builder.setTitle(program.getTitle())
                                         .setIcon(getDrawable(R.mipmap.ic_tv_round))
                                         .setMessage(message)
@@ -244,8 +256,8 @@ public class ViewAllPrograms extends AppCompatActivity {
                                     Drawable drawable = new BitmapDrawable(getResources(), bmp);
                                     builder.setIcon(drawable);
                                 }
-                                AlertDialog dialog = builder.create();
-                                dialog.show();
+                                AlertDialog programDialog = builder.create();
+                                programDialog.show();
                             }
                         });
                         line.addView(textView);

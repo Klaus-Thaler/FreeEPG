@@ -22,6 +22,7 @@ import static android.view.Gravity.RIGHT;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -41,8 +42,10 @@ import android.util.Xml;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.xmlpull.v1.XmlPullParser;
@@ -87,7 +90,6 @@ public class Main extends MainActivity {
         if (baseDir == null) {
             try {
                 throw new IOException("App-specific storage is not available");
-
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -348,65 +350,49 @@ public class Main extends MainActivity {
                 params.setMargins(4, 4, 4, 4);
                 params.setLayoutDirection(CENTER);
 
-                if (new File(filePath).exists()) {
-                    ImageView imageView = new ImageView(mainActivity);
-                    imageView.setBackgroundColor(mainActivity.getColor(R.color.gray));
+                // picture in Channel Line
+                ImageView imageViewChannelLine = new ImageView(mainActivity);
+                imageViewChannelLine.setBackgroundColor(mainActivity.getColor(R.color.gray));
+                imageViewChannelLine.setLayoutParams(params);
+
+                if (new File(filePath).exists()) { // wenn vorhanden -> bild anzeigen
                     Bitmap bmp = BitmapFactory.decodeFile(filePath);
-                    imageView.setImageBitmap(bmp);
-                    imageView.setLayoutParams(params);
-                    imageView.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            AlertDialog.Builder builder = new AlertDialog.Builder(context,
-                                    R.style.programDialogTheme);
-                            // Icon Of Alert Dialog
-                            builder.setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
-                            builder.setTitle(ShortSenderName(tvChannel.getChannel()))
-                                    .setMessage(programsNow(tvChannel.getChannel()))
-                                    .setCancelable(true)
-                                    .setPositiveButton("close", new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            dialog.cancel();
-                                        }
-                                    });
-                            AlertDialog dialog = builder.create();
-                            dialog.show();
-                        }
-                    });
-                    title.addView(imageView);
+                    imageViewChannelLine.setImageBitmap(bmp);
                 } else {
-                    TextView textView = new TextView(mainActivity);
-                    textView.setLayoutParams(params);
-                    textView.setTextSize(mPreferenz.getInt("viewTextSize", 22));
-                    textView.setText(ShortSenderName(tvChannel.getChannel()));
-                    textView.setTextColor(mainActivity.getColor(R.color.black));
-                    textView.setMaxLines(1);
-                    textView.setTextColor(Color.BLACK);
-                    textView.setBackground(mainActivity.getDrawable(R.drawable.shapes_channel));
-                    textView.setTextAlignment(TextView.TEXT_ALIGNMENT_CENTER);
-                    textView.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            AlertDialog.Builder builder = new AlertDialog.Builder(context,
-                                    R.style.programDialogTheme);
-                            // Icon Of Alert Dialog
-                            builder.setIcon(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
-                            builder.setTitle(ShortSenderName(tvChannel.getChannel()))
-                                    .setMessage(programsNow(tvChannel.getChannel()))
-                                    .setCancelable(true)
-                                    .setPositiveButton("close", new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface dialog, int which) {
-                                            dialog.cancel();
-                                        }
-                                    });
-                            AlertDialog dialog = builder.create();
-                            dialog.show();
-                        }
-                    });
-                    title.addView(textView);
+                    imageViewChannelLine.setImageDrawable(mainActivity.getDrawable(R.mipmap.ic_tv_foreground));
                 }
+
+                imageViewChannelLine.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        // custom AlertDialog
+                        Dialog dialog = new Dialog(context);
+                        dialog.setContentView(R.layout.dialog_channel);
+                        dialog.setCancelable(false);
+                        Objects.requireNonNull(dialog.getWindow())
+                                .getAttributes().windowAnimations = R.style.animation;
+                        ImageView dialogImageView = dialog.findViewById(R.id.dialogChannelTitle);
+                        if (new File(filePath).exists()) { // wenn vorhanden ->bild anzeigen
+                            Bitmap bmp = BitmapFactory.decodeFile(filePath);
+                            dialogImageView.setImageBitmap(bmp);
+                        } else {
+                            dialogImageView.setImageDrawable(mainActivity
+                                    .getDrawable(R.mipmap.ic_tv_foreground));
+                        }
+                        TextView textView = dialog.findViewById(R.id.dialogChannelDescription);
+                        textView.setText(programsNow(tvChannel.getChannel()));
+
+                        Button close = dialog.findViewById(R.id.dialogChannelButtonClose);
+                        close.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                dialog.dismiss();
+                            }
+                        });
+                        dialog.show();
+                    }
+                });
+                title.addView(imageViewChannelLine);
             }
         }
     }
